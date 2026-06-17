@@ -5,11 +5,13 @@
 #include "Tools/ClaireonCameraAssetTool_Create.h"
 #include "Tools/ClaireonCameraAssetTool_Duplicate.h"
 #include "Tools/ClaireonCameraAssetTool_Save.h"
+#include "Tools/ClaireonCameraAssetHelpers.h"
 
 #include "Core/CameraAsset.h"
 #include "Core/CameraRigAsset.h"
 #include "EditorAssetLibrary.h"
 #include "Misc/AutomationTest.h"
+#include "Misc/EngineVersionComparison.h"
 #include "PackageTools.h"
 #include "UObject/Package.h"
 
@@ -84,7 +86,7 @@ bool FCameraAssetLifecycle_Create_HappyPath::RunTest(const FString& /*Parameters
 		AddError(TEXT("Asset not found after Create"));
 		return false;
 	}
-	const int32 RigCount = Asset->GetCameraRigs().Num();
+	const int32 RigCount = ClaireonCameraAssetHelpers::GetCameraRigs(Asset).Num();
 	if (RigCount != 0)
 	{
 		AddError(FString::Printf(TEXT("Expected 0 rigs after Create; got %d"), RigCount));
@@ -218,10 +220,12 @@ bool FCameraAssetLifecycle_Duplicate_MissingSource::RunTest(const FString& /*Par
 	return true;
 }
 
+#if UE_VERSION_OLDER_THAN(5, 7, 0)
 // =====================================================================================
 // Test: Save_RoundTrip
 // Create asset -> AddRig -> camera_asset_save -> unload package -> reload from disk ->
 // verify the rig persisted. Exercises the BuildCamera-pre-run + SavePackages contract.
+// UE 5.7+ removed UCameraAsset-owned rigs; AddRig is intentionally unsupported there.
 // =====================================================================================
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCameraAssetLifecycle_Save_RoundTrip,
 	"Claireon.CameraAsset.Lifecycle.Save_RoundTrip",
@@ -309,7 +313,7 @@ bool FCameraAssetLifecycle_Save_RoundTrip::RunTest(const FString& /*Parameters*/
 		CALifecycleSpec_DeleteIfExists(Path);
 		return false;
 	}
-	const int32 RigCount = Reloaded->GetCameraRigs().Num();
+	const int32 RigCount = ClaireonCameraAssetHelpers::GetCameraRigs(Reloaded).Num();
 	if (RigCount != 1)
 	{
 		AddError(FString::Printf(TEXT("Expected 1 rig after save+reload; got %d"), RigCount));
@@ -320,3 +324,4 @@ bool FCameraAssetLifecycle_Save_RoundTrip::RunTest(const FString& /*Parameters*/
 	CALifecycleSpec_DeleteIfExists(Path);
 	return true;
 }
+#endif

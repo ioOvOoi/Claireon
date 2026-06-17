@@ -32,6 +32,12 @@ namespace ClaireonCameraAssetHelpers
 	/** Common close-toolkit guard called at the start of mutating tools. */
 	CLAIREON_API void CloseEditorToolkitForAsset(UCameraAsset* Asset);
 
+	/** UE-version-safe access to camera rigs owned by UCameraAsset. UE 5.7+ returns an empty view. */
+	CLAIREON_API TArrayView<const TObjectPtr<UCameraRigAsset>> GetCameraRigs(UCameraAsset* Asset);
+
+	/** UE-version-safe append to camera rigs owned by UCameraAsset. UE 5.7+ returns false. */
+	CLAIREON_API bool AddCameraRig(UCameraAsset* Asset, UCameraRigAsset* Rig, FString& OutError);
+
 	/**
 	 * Extract the trailing `[N]` index from a node-id path. Returns -1 if the path
 	 * does not end in a bracketed index (e.g. "Root", "Root.SomeMember").

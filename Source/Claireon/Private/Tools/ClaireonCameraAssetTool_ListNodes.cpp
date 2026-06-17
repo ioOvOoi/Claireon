@@ -11,6 +11,7 @@
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Tools/ClaireonAnimEditToolBase.h" // FToolSchemaBuilder
+#include "Tools/ClaireonCameraAssetHelpers.h"
 #include "Tools/ClaireonPropertyUtils.h"
 #include "UObject/UnrealType.h"
 
@@ -164,7 +165,7 @@ IClaireonTool::FToolResult FClaireonCameraAssetTool_ListNodes::Execute(const TSh
 		return MakeErrorResult(FString::Printf(TEXT("Camera asset not found: %s"), *Canon));
 	}
 
-	TArrayView<const TObjectPtr<UCameraRigAsset>> Rigs = Asset->GetCameraRigs();
+	TArrayView<const TObjectPtr<UCameraRigAsset>> Rigs = ClaireonCameraAssetHelpers::GetCameraRigs(Asset);
 	if (!Rigs.IsValidIndex(RigIndex))
 	{
 		return MakeErrorResult(FString::Printf(

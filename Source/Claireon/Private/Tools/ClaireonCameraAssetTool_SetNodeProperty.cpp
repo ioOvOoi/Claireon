@@ -83,7 +83,7 @@ IClaireonTool::FToolResult FClaireonCameraAssetTool_SetNodeProperty::Execute(con
 		return MakeErrorResult(FString::Printf(TEXT("Camera asset not found: %s"), *Canon));
 	}
 
-	TArrayView<const TObjectPtr<UCameraRigAsset>> Rigs = Asset->GetCameraRigs();
+	TArrayView<const TObjectPtr<UCameraRigAsset>> Rigs = ClaireonCameraAssetHelpers::GetCameraRigs(Asset);
 	if (!Rigs.IsValidIndex(RigIndex))
 	{
 		return MakeErrorResult(FString::Printf(

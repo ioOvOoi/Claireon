@@ -89,10 +89,15 @@ IClaireonTool::FToolResult FClaireonCameraAssetTool_AddRig::Execute(const TShare
 		}
 	}
 
-	Asset->AddCameraRig(NewRig);
+	FString AddError;
+	if (!ClaireonCameraAssetHelpers::AddCameraRig(Asset, NewRig, AddError))
+	{
+		Transaction.Cancel();
+		return MakeErrorResult(AddError);
+	}
 	Asset->PostEditChange();
 
-	const int32 NewIndex = Asset->GetCameraRigs().Num() - 1;
+	const int32 NewIndex = ClaireonCameraAssetHelpers::GetCameraRigs(Asset).Num() - 1;
 
 	TSharedPtr<FJsonObject> Data = MakeShared<FJsonObject>();
 	Data->SetNumberField(TEXT("rig_index"), NewIndex);

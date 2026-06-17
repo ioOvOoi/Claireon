@@ -5,7 +5,6 @@
 
 #include "ClaireonSessionManager.h"
 #include "Core/CameraAsset.h"
-#include "Core/CameraBuildLog.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "FileHelpers.h"

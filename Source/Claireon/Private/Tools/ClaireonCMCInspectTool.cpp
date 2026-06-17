@@ -19,6 +19,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/CharacterMovementReplication.h"
 #include "GameFramework/RootMotionSource.h"
+#include "Misc/EngineVersionComparison.h"
 #include "UObject/Class.h"
 #include "UObject/UnrealType.h"
 
@@ -886,6 +887,7 @@ IClaireonTool::FToolResult ClaireonTool_CMCInspectPredictionData::Execute(const 
 				ClientObj->SetField(TEXT("lastAckedMoveTimeStamp"), MakeShared<FJsonValueNull>());
 			}
 
+#if UE_VERSION_OLDER_THAN(5, 7, 0)
 			if (ClientData->PendingMove.IsValid())
 			{
 				ClientObj->SetNumberField(TEXT("pendingMoveTimeStamp"),
@@ -895,6 +897,9 @@ IClaireonTool::FToolResult ClaireonTool_CMCInspectPredictionData::Execute(const 
 			{
 				ClientObj->SetField(TEXT("pendingMoveTimeStamp"), MakeShared<FJsonValueNull>());
 			}
+#else
+			ClientObj->SetField(TEXT("pendingMoveTimeStamp"), MakeShared<FJsonValueNull>());
+#endif
 
 			ClientObj->SetBoolField(TEXT("updatePosition"), ClientData->bUpdatePosition != 0);
 			ClientObj->SetNumberField(TEXT("maxMoveDeltaTime"), ClientData->MaxMoveDeltaTime);

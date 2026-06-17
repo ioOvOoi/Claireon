@@ -10,6 +10,7 @@
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Tools/ClaireonAnimEditToolBase.h" // FToolSchemaBuilder
+#include "Tools/ClaireonCameraAssetHelpers.h"
 
 FString FClaireonCameraAssetTool_ListRigs::GetOperation() const { return TEXT("list_rigs"); }
 
@@ -50,7 +51,7 @@ IClaireonTool::FToolResult FClaireonCameraAssetTool_ListRigs::Execute(const TSha
 
 	TArray<TSharedPtr<FJsonValue>> RigsJson;
 	int32 Index = 0;
-	for (const TObjectPtr<UCameraRigAsset>& Rig : Asset->GetCameraRigs())
+	for (const TObjectPtr<UCameraRigAsset>& Rig : ClaireonCameraAssetHelpers::GetCameraRigs(Asset))
 	{
 		TSharedPtr<FJsonObject> Entry = MakeShared<FJsonObject>();
 		Entry->SetNumberField(TEXT("rig_index"), Index);

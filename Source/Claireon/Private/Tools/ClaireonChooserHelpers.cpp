@@ -41,8 +41,11 @@
 
 // Concrete result/chooser types
 #include "ObjectChooser_Asset.h"
-#include "LookupProxy.h"
+#include "Misc/EngineVersionComparison.h"
 #include "ProxyAsset.h"
+#if UE_VERSION_OLDER_THAN(5, 7, 0)
+#include "LookupProxy.h"
+#endif
 
 // Gameplay tags for tag container parsing
 #include "GameplayTagContainer.h"
@@ -825,6 +828,7 @@ TSharedPtr<FJsonObject> SerializeRowResult(const FInstancedStruct& ResultStruct)
 			Result->SetStringField(TEXT("chooser_path"), TEXT("None"));
 		}
 	}
+#if UE_VERSION_OLDER_THAN(5, 7, 0)
 	// FLookupProxy - proxy table lookup
 	else if (const FLookupProxy* ProxyLookup = ResultStruct.GetPtr<FLookupProxy>())
 	{
@@ -840,6 +844,7 @@ TSharedPtr<FJsonObject> SerializeRowResult(const FInstancedStruct& ResultStruct)
 			Result->SetStringField(TEXT("proxy_name"), TEXT("None"));
 		}
 	}
+#endif
 	else
 	{
 		// Unknown result type - serialize generically
@@ -1546,6 +1551,7 @@ bool MakeRowResult(const FString& ResultType, const FString& ResultValue,
 	}
 	else if (ResultType.Equals(TEXT("LookupProxy"), ESearchCase::IgnoreCase))
 	{
+#if UE_VERSION_OLDER_THAN(5, 7, 0)
 		UProxyAsset* Proxy = nullptr;
 		if (!ResultValue.IsEmpty())
 		{
@@ -1564,6 +1570,10 @@ bool MakeRowResult(const FString& ResultType, const FString& ResultValue,
 		OutResult.InitializeAs<FLookupProxy>();
 		OutResult.GetMutable<FLookupProxy>().Proxy = Proxy;
 		return true;
+#else
+		OutError = TEXT("LookupProxy chooser results are not supported on UE 5.7+ because FLookupProxy/LookupProxy.h was removed from the public Chooser API.");
+		return false;
+#endif
 	}
 
 	OutError = FString::Printf(TEXT("Unknown result type: '%s'. Expected: Asset, SoftAsset, EvaluateChooser, LookupProxy"), *ResultType);

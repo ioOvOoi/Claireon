@@ -44,9 +44,6 @@
 #include "Engine/SkeletalMesh.h"
 #include "K2Node_FunctionEntry.h"
 
-// For binding access via reflection
-#include "AnimGraphNodeBinding.h"
-
 namespace ClaireonAnimGraphHelpers
 {
 

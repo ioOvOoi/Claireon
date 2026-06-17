@@ -15,6 +15,7 @@
 #include "GameFramework/PawnMovementComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/CheatManager.h"
+#include "Misc/EngineVersionComparison.h"
 #include "GameFramework/PlayerState.h"
 
 TUniquePtr<FClaireonFlythroughManager> FClaireonFlythroughManager::ActiveManager;
@@ -226,7 +227,9 @@ void DisablePawnMovement(APawn* Pawn)
 			if (FNetworkPredictionData_Client_Character* ClientData = CMC->GetPredictionData_Client_Character())
 			{
 				ClientData->SavedMoves.Empty();
+#if UE_VERSION_OLDER_THAN(5, 7, 0)
 				ClientData->PendingMove = nullptr;
+#endif
 			}
 		}
 
@@ -258,7 +261,9 @@ void EnablePawnMovement(APawn* Pawn)
 			if (FNetworkPredictionData_Client_Character* ClientData = CMC->GetPredictionData_Client_Character())
 			{
 				ClientData->SavedMoves.Empty();
+#if UE_VERSION_OLDER_THAN(5, 7, 0)
 				ClientData->PendingMove = nullptr;
+#endif
 			}
 		}
 

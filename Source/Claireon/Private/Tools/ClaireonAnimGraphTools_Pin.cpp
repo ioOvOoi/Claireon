@@ -10,7 +10,6 @@
 
 #include "Animation/AnimBlueprint.h"
 #include "AnimGraphNode_Base.h"
-#include "AnimGraphNodeBinding.h"
 
 #include "Kismet2/BlueprintEditorUtils.h"
 #include "EdGraph/EdGraph.h"

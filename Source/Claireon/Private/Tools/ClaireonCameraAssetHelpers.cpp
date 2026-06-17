@@ -4,9 +4,12 @@
 #include "Tools/ClaireonCameraAssetHelpers.h"
 
 #include "Core/CameraAsset.h"
-#include "Core/CameraBuildLog.h"
 #include "Core/CameraNode.h"
 #include "Core/CameraRigAsset.h"
+#include "Misc/EngineVersionComparison.h"
+#if UE_VERSION_OLDER_THAN(5, 7, 0)
+#include "Core/CameraBuildLog.h"
+#endif
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Editor.h"
@@ -164,6 +167,41 @@ namespace ClaireonCameraAssetHelpers
 		{
 			Sys->CloseAllEditorsForAsset(Asset);
 		}
+	}
+
+	TArrayView<const TObjectPtr<UCameraRigAsset>> GetCameraRigs(UCameraAsset* Asset)
+	{
+		if (!Asset)
+		{
+			static TArray<TObjectPtr<UCameraRigAsset>> EmptyRigs;
+			return TArrayView<const TObjectPtr<UCameraRigAsset>>(EmptyRigs.GetData(), EmptyRigs.Num());
+		}
+
+#if UE_VERSION_OLDER_THAN(5, 7, 0)
+		return Asset->GetCameraRigs();
+#else
+		// UE 5.7 moved GameplayCameras to standalone CameraRig assets/director references.
+		// UCameraAsset no longer owns a public CameraRigs array.
+		static TArray<TObjectPtr<UCameraRigAsset>> EmptyRigs;
+		return TArrayView<const TObjectPtr<UCameraRigAsset>>(EmptyRigs.GetData(), EmptyRigs.Num());
+#endif
+	}
+
+	bool AddCameraRig(UCameraAsset* Asset, UCameraRigAsset* Rig, FString& OutError)
+	{
+		if (!Asset || !Rig)
+		{
+			OutError = TEXT("Camera asset or rig is null");
+			return false;
+		}
+
+#if UE_VERSION_OLDER_THAN(5, 7, 0)
+		Asset->AddCameraRig(Rig);
+		return true;
+#else
+		OutError = TEXT("UE 5.7+ no longer stores camera rigs inside UCameraAsset. Create a standalone CameraRigAsset and reference it from a camera director instead.");
+		return false;
+#endif
 	}
 
 	int32 ParseTrailingIndex(const FString& NodeId)
